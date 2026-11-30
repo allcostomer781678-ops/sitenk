@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NK System</title>
+<link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+
+<div class="login-wrapper">
+
+  <!-- Login Page - আগে এটা আসবে -->
+  <form class="login-card" id="loginForm">
+    <img src="./img.png" class="logo-top" alt="NK Logo">
+    <h3>Login</h3>
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPass" placeholder="Password" required>
+    <button type="submit" class="login-btn">Login</button>
+    <div class="bottom-text"><p>একাউন্ট নাই? <a onclick="showReg()">SIGN UP</a></p></div>
+  </form>
+
+  <!-- Register Page - নিচের SIGN UP থেকে আসবে -->
+  <form class="login-card" id="regForm" style="display:none;">
+    <img src="./img.png" class="logo-top" alt="NK Logo">
+    <h3>Register</h3>
+    <input type="text" id="regName" placeholder="Full Name" required>
+    <input type="email" id="regEmail" placeholder="Email" required>
+    <input type="password" id="regPass" placeholder="Password" required>
+    <button type="submit" class="login-btn">Register</button>
+    <div class="bottom-text"><p>একাউন্ট আছে? <a onclick="showLogin()">Login</a></p></div>
+  </form>
+
+  <!-- Dashboard - তোমার স্ক্রিনশটের মেনু -->
+  <div class="dashboard-main" id="dashboard" style="display:none;">
+    <div class="topbar">
+      <div><h2>Dashboard - স্বাগতম <span id="dashName"></span></h2></div>
+      <button class="logout-small" onclick="logout()">Logout</button>
+    </div>
+    <div class="grid" id="serviceGrid"></div>
+  </div>
+
+</div>
+
+<script>
+let services = [
+  {name:"সাইন কপি - (ভোটার/এনআইডি নম্বর)", price:180, on:true},
+  {name:"সাইন কপি - (ফরম নম্বর)", price:180, on:true},
+  {name:"সাইন কপি (১৩ ডিজিট/জন্ম নিবন্ধন নম্বর)", price:180, on:true},
+  {name:"এনআইডি পিডিএফ", price:180, on:true},
+  {name:"অফিশিয়াল সার্ভার কপি", price:180, on:true},
+  {name:"টিন সার্টিফিকেট", price:30, on:false},
+  {name:"আন-অফিশিয়াল সার্ভার কপি", price:30, on:false},
+  {name:"ইউজার পাসওয়ার্ড সেট", price:80, on:true},
+  {name:"GP বায়োমেট্রিক", price:90, on:true},
+  {name:"BL বায়োমেট্রিক", price:70, on:true},
+  {name:"Robi/Airtel বায়োমেট্রিক", price:150, on:true},
+  {name:"Teletalk বায়োমেট্রিক", price:200, on:true},
+  {name:"সিম লোকেশন", price:160, on:true},
+  {name:"নাম ঠিকানা দিয়ে এনআইডি পিডিএফ", price:500, on:true},
+  {name:"এনআইডি টু অল নম্বর (অফিশিয়াল)", price:350, on:true},
+  {name:"৩ মাসের কল লিস্ট", price:900, on:false},
+  {name:"IMEI টু নম্বর", price:550, on:false},
+  {name:"বিকাশ বায়োমেট্রিক", price:700, on:true},
+  {name:"পাসপোর্ট কেয়ারি ট্রিপ", price:250, on:false},
+];
+
+const regForm = document.getElementById('regForm');
+const loginForm = document.getElementById('loginForm');
+const dashboard = document.getElementById('dashboard');
+
+regForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  let users = JSON.parse(localStorage.getItem('nk_users') || '[]');
+  if(users.find(u=>u.email==regEmail.value)){ alert("এই ইমেইল আগেই আছে"); return; }
+  users.push({name:regName.value, email:regEmail.value, pass:regPass.value});
+  localStorage.setItem('nk_users', JSON.stringify(users));
+  alert("Register সফল! এখন Login করুন");
+  showLogin();
+});
+
+loginForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  let users = JSON.parse(localStorage.getItem('nk_users') || '[]');
+  let user = users.find(u=>u.email==loginEmail.value && u.pass==loginPass.value);
+  if(user){
+    dashName.innerText = user.name;
+    loginForm.style.display='none';
+    regForm.style.display='none';
+    dashboard.style.display='block';
+    renderGrid();
+  } else { alert("ভুল ইমেইল বা পাসওয়ার্ড"); }
+});
+
+function renderGrid(){
+  let grid = document.getElementById('serviceGrid');
+  grid.innerHTML = "";
+  services.forEach(s=>{
+    grid.innerHTML += `<div class="card">
+      <h4>${s.name}</h4>
+      <div class="card-bottom"><span class="price">৳ ${s.price}</span><span class="${s.on?'on':'off'}">${s.on?'✓ চালু':'⊘ বন্ধ'}</span></div>
+    </div>`;
+  });
+}
+function showLogin(){ loginForm.style.display='block'; regForm.style.display='none'; dashboard.style.display='none'; }
+function showReg(){ regForm.style.display='block'; loginForm.style.display='none'; dashboard.style.display='none'; }
+function logout(){ showLogin(); }
+</script>
+
+</body>
+</html>
